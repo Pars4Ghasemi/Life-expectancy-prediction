@@ -5,3 +5,13 @@
 !.env.example
 
 
+
+# generated
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/
+models/
+runs/
+logs/
+.DS_Store
