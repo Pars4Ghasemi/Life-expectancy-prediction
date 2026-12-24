@@ -1,11 +1,14 @@
 import { predict } from "./predict.js";
+import { fromPosition, toPosition } from "./scale.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const GROUPS = { health: "Health", economy: "Economy", social: "Social" };
 // Direction guesses used only to make presets and random countries look plausible.
 const HARMFUL = /mortal|death|hiv|aids|thin|measles|malnutr/i;
-const NEUTRAL = /alcohol|bmi|population/i;
+const NEUTRAL = /alcohol|bmi|population|^year /i;
+// Related indicators share one random draw so that random countries stay coherent.
+const LINKED = [/infant|under.five/i, /thinness/i, /diphtheria|polio|hepatitis/i];
 const PRESETS = [
   ["Utopia (allegedly)", { health: 0.93, economy: 0.9, social: 0.93 }],
   ["Perfectly average", { health: 0.5, economy: 0.5, social: 0.5 }],
@@ -67,16 +70,12 @@ const showMode = () => {
 
 const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 
-// q in [0, 1] maps min -> median -> max, so skewed features do not land on absurd values.
-function quantile(feature, q) {
-  const { min, max, median } = feature;
-  return q < 0.5 ? min + (median - min) * q * 2 : median + (max - median) * (q - 0.5) * 2;
-}
+const tidy = (feature, value) =>
+  feature.integer ? Math.round(value) : Number(value.toPrecision(4));
 
-function tidy(feature, value) {
-  const span = feature.max - feature.min || 1;
-  const digits = clamp(2 - Math.floor(Math.log10(span)), 0, 4);
-  return Number(value.toFixed(digits));
+function moveSlider({ feature, range }, value) {
+  range.value = Math.round(toPosition(feature.quantiles, value) * range.max);
+  range.setAttribute("aria-valuetext", String(value));
 }
 
 function element(tag, props = {}, ...children) {
@@ -94,27 +93,27 @@ function buildForm() {
     for (const f of members) {
       const id = `f${fields.size}`;
       const unit = f.unit ? ` (${f.unit})` : "";
-      const span = f.max - f.min || 1;
-      const step = 10 ** Math.floor(Math.log10(span / 100));
-      const range = element("input", { type: "range", min: f.min, max: f.max, step });
+      // The slider holds a quantile position; the number box holds the real value.
+      const range = element("input", { type: "range", min: 0, max: 1000, step: 1 });
       range.setAttribute("aria-label", `${f.label}${unit} slider`);
       const number = element("input", {
         type: "number", id, min: f.min, max: f.max, step: "any", placeholder: "unknown",
       });
       range.addEventListener("input", () => {
-        number.value = range.value;
+        number.value = tidy(f, fromPosition(f.quantiles, range.value / range.max));
+        range.setAttribute("aria-valuetext", number.value);
         range.classList.remove("unknown");
         schedule();
       });
       number.addEventListener("input", () => {
         range.classList.toggle("unknown", number.value === "");
-        if (number.value !== "") range.value = number.value;
+        if (number.value !== "") moveSlider({ feature: f, range }, Number(number.value));
         schedule();
       });
       number.addEventListener("change", () => {
         if (number.value === "") return;
         number.value = clamp(Number(number.value), f.min, f.max);
-        range.value = number.value;
+        moveSlider({ feature: f, range }, Number(number.value));
         schedule();
       });
       fields.set(f.key, { feature: f, range, number });
@@ -126,22 +125,30 @@ function buildForm() {
 }
 
 function setValues(valueFor) {
-  for (const { feature, range, number } of fields.values()) {
-    number.value = tidy(feature, valueFor(feature));
-    range.value = number.value;
-    range.classList.remove("unknown");
+  for (const field of fields.values()) {
+    field.number.value = tidy(field.feature, valueFor(field.feature));
+    moveSlider(field, Number(field.number.value));
+    field.range.classList.remove("unknown");
   }
 }
 
 function applyLevels(levels, jitter = 0) {
+  const draws = new Map();
   setValues((f) => {
     const text = `${f.key} ${f.source} ${f.label}`;
-    let q = levels[f.group] ?? 0.5;
-    q = clamp(q + (Math.random() - 0.5) * jitter, 0.02, 0.98);
-    if (NEUTRAL.test(text)) q = jitter ? 0.2 + Math.random() * 0.6 : 0.5;
+    const group = LINKED.find((pattern) => pattern.test(text)) ?? f.key;
+    if (!draws.has(group)) draws.set(group, Math.random() - 0.5);
+    let q = clamp((levels[f.group] ?? 0.5) + draws.get(group) * jitter, 0.02, 0.98);
+    if (NEUTRAL.test(text)) q = jitter ? 0.5 + draws.get(group) * 0.6 : 0.5;
     else if (HARMFUL.test(text)) q = 1 - q;
-    return quantile(f, q);
+    return fromPosition(f.quantiles, q);
   });
+  // Infant deaths are a subset of under-five deaths.
+  const infant = fields.get("infant_deaths"), underFive = fields.get("under_five_deaths");
+  if (infant && underFive && Number(infant.number.value) > Number(underFive.number.value)) {
+    infant.number.value = underFive.number.value;
+    moveSlider(infant, Number(infant.number.value));
+  }
   update(true);
 }
 

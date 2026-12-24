@@ -100,6 +100,8 @@ def feature_metadata(train: pd.DataFrame, sources: tuple[str, ...]) -> list[dict
                 "min": float(col.min()),
                 "max": float(col.max()),
                 "median": float(col.median()),
+                "quantiles": [float(q) for q in col.quantile(np.linspace(0, 1, 21))],
+                "integer": bool((col.dropna() % 1 == 0).all()),
             }
         )
     return out

@@ -24,7 +24,7 @@ class Feature:
 CANDIDATES: tuple[Feature, ...] = (
     Feature("adult_mortality", "Adult Mortality", "Adult mortality", "per 1000 adults", "health"),
     Feature("schooling", "Schooling", "Schooling", "years", "social"),
-    Feature("bmi", "BMI", "BMI (as recorded)", "kg/m2", "health"),
+    Feature("bmi", "BMI", "BMI (as recorded)", "raw", "health"),
     Feature("hiv_aids", "HIV/AIDS", "HIV/AIDS deaths, age 0-4", "per 1000 births", "health"),
     Feature("gdp", "GDP", "GDP per capita", "USD", "economy"),
     Feature(
