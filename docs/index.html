@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dr. Bones' Country Clinic</title>
+  <meta name="description" content="Invent a country and let a cartoon skeleton predict its life expectancy.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Dr. Bones' Country Clinic</h1>
+    <p>Invent a country. Our resident skeleton will read its chart and guess the
+      <strong>average life expectancy</strong>.</p>
+  </header>
+
+  <noscript><p class="notice">The doctor needs JavaScript to see you.</p></noscript>
+
+  <main>
+    <section class="clinic card" aria-labelledby="clinic-title">
+      <h2 id="clinic-title" class="sr-only">Prognosis</h2>
+      <svg id="bones" class="bones" data-mood="content" viewBox="0 -14 240 314" role="img"
+        aria-label="Dr. Bones, a cartoon skeleton doctor">
+        <ellipse class="shadow" cx="120" cy="288" rx="62" ry="7"/>
+        <g class="body">
+          <g class="legs bone">
+            <path d="M104 208 L96 246 L100 280 L86 282"/>
+            <path d="M136 208 L144 246 L140 280 L154 282"/>
+          </g>
+          <path class="bone" d="M120 128 V200"/>
+          <g class="bone thin">
+            <path d="M92 146 Q120 134 148 146"/>
+            <path d="M94 163 Q120 151 146 163"/>
+            <path d="M99 180 Q120 169 141 180"/>
+          </g>
+          <path class="solid" d="M94 198 Q120 190 146 198 L136 214 Q120 204 104 214 Z"/>
+          <path class="bone arm arm-left" d="M94 138 L68 166 L62 198"/>
+          <path class="bone arm arm-right" d="M146 138 L172 166 L178 198"/>
+          <path class="scope" d="M102 132 Q96 184 122 184 Q146 184 140 132"/>
+          <circle class="scope-end" cx="122" cy="190" r="8"/>
+          <g class="head">
+            <path class="solid" d="M70 70 Q70 24 120 24 Q170 24 170 70 Q170 96 151 105 L149 119
+              Q120 130 91 119 L89 105 Q70 96 70 70 Z"/>
+            <circle class="socket" cx="100" cy="73" r="15"/>
+            <circle class="socket" cx="140" cy="73" r="15"/>
+            <g class="eyes"><circle cx="102" cy="74" r="5"/><circle cx="138" cy="74" r="5"/></g>
+            <g class="glasses">
+              <circle cx="100" cy="73" r="19"/><circle cx="140" cy="73" r="19"/>
+              <path d="M119 73 h2"/>
+            </g>
+            <path class="nose" d="M120 88 l-6 11 h12 Z"/>
+            <path class="mouth mouth-grim" d="M98 115 Q120 101 142 115"/>
+            <path class="mouth mouth-worried" d="M98 111 l11 -4 11 5 11 -5 11 4"/>
+            <path class="mouth mouth-content" d="M100 108 Q120 116 140 108"/>
+            <path class="mouth mouth-party" d="M96 105 Q120 131 144 105 Z"/>
+            <g class="acc acc-party">
+              <path class="hat" d="M100 29 L124 -2 L142 28 Q120 20 100 29 Z"/>
+              <circle class="pompom" cx="124" cy="3" r="5"/>
+            </g>
+            <path class="acc acc-grim bandage" d="M82 42 l30 16 M86 57 l23 -15"/>
+            <path class="acc acc-worried sweat" d="M180 52 q10 15 0 20 q-10 -5 0 -20 Z"/>
+          </g>
+          <g class="acc acc-content cup">
+            <path d="M168 196 h22 v10 q0 10 -11 10 q-11 0 -11 -10 Z M190 199 q10 2 0 10"/>
+            <path class="steam" d="M175 188 q-4 -6 0 -11 M184 188 q-4 -6 0 -11"/>
+          </g>
+        </g>
+        <g class="acc acc-party confetti">
+          <circle cx="36" cy="60" r="5"/><rect x="200" y="40" width="9" height="9"/>
+          <circle cx="212" cy="128" r="4"/><rect x="22" y="140" width="8" height="8"/>
+          <circle cx="52" cy="22" r="4"/><rect x="190" y="104" width="7" height="7"/>
+        </g>
+      </svg>
+
+      <div id="result" class="result" aria-busy="true">
+        <div class="readout">
+          <p class="big" aria-hidden="true"><span id="years">--</span> <small>years</small></p>
+          <p id="verdict" class="verdict">Dr. Bones is looking for his glasses…</p>
+        </div>
+        <div class="loading" aria-hidden="true">
+          <div class="skeleton big-line"></div><div class="skeleton line"></div>
+        </div>
+      </div>
+      <p id="announce" class="sr-only" role="status"></p>
+      <p id="mode" class="muted"></p>
+    </section>
+
+    <section class="chart card" aria-labelledby="chart-title">
+      <h2 id="chart-title">The patient: your country</h2>
+      <div class="actions" role="group" aria-label="Presets">
+        <button type="button" id="random" disabled>Random country</button>
+        <span id="presets" class="presets"></span>
+      </div>
+      <p class="muted">Leave a number box empty to mark it as unknown.</p>
+      <div id="form-skeleton" aria-hidden="true">
+        <div class="skeleton row"></div><div class="skeleton row"></div>
+        <div class="skeleton row"></div><div class="skeleton row"></div>
+        <div class="skeleton row"></div>
+      </div>
+      <form id="form" hidden></form>
+    </section>
+
+    <section class="fineprint card" aria-labelledby="fine-title">
+      <h2 id="fine-title">The small print (read it, it matters)</h2>
+      <ul>
+        <li>This predicts a <strong>country-level average</strong> from WHO data, 2000–2015.
+          It says nothing about how long <em>you</em> or any individual will live.</li>
+        <li><strong>Correlation is not causation.</strong> Moving a slider shows what the model
+          associates with that value, not what a policy change would achieve.</li>
+        <li id="accuracy">Accuracy figures are loading…</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
