@@ -64,7 +64,7 @@ def create_app(model_dir: Path | None = None, docs_dir: Path | None = None) -> F
         keys = [f["key"] for f in info["features"]]
         unknown = sorted(set(body.features) - set(keys))
         if unknown:
-            raise HTTPException(422, f"Unknown feature keys: {', '.join(unknown)}")
+            raise HTTPException(422, f"Unknown feature keys: {', '.join(map(ascii, unknown))}")
         values = [body.features.get(k) for k in keys]
         row = np.array([[np.nan if v is None else v for v in values]], dtype=float)
         return {"prediction": float(model.predict(row)[0])}

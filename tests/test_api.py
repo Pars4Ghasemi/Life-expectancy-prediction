@@ -60,6 +60,7 @@ def test_predict_uses_metadata_order_and_treats_null_as_missing(
         '{"features": {"gdp": true}}',
         "{}",
         "not json",
+        '{"features": {"\\ud800": 1}}',  # lone surrogate cannot be echoed back
     ],
 )
 def test_predict_rejects_bad_input(client: TestClient, body: str) -> None:
