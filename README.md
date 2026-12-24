@@ -4,6 +4,9 @@ Predicts a **country's average** life expectancy from the
 [WHO dataset on Kaggle](https://www.kaggle.com/datasets/kumarajarshi/life-expectancy-who)
 (2938 rows, 193 countries, 2000-2015), with a dashboard: *Dr. Bones' Country Clinic*.
 
+**[Try the live dashboard](https://pars4ghasemi.github.io/Life-expectancy-prediction/)**: invent a country
+and see what the doctor says. It runs in your browser, with nothing to install.
+
 ## Run
 
 ```bash
